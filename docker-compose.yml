@@ -1,0 +1,204 @@
+# ============================================================
+# Elastic Agent Builder — Local Training Stack
+# Elastic ${STACK_VERSION} + Kibana + Ollama + Jupyter
+# ============================================================
+# Requirements: ~16GB RAM, ~30GB disk (Ollama model + ES data)
+# Quick start:  make up   (then wait ~3-5 min for first boot)
+# Jupyter:      http://localhost:8888
+# Kibana:       http://localhost:5601  (elastic / ${ELASTIC_PASSWORD})
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # Elasticsearch — single-node, trial license (Enterprise)
+  # ----------------------------------------------------------
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${STACK_VERSION:-9.2.0}
+    container_name: es01
+    environment:
+      - node.name=es01
+      - cluster.name=agent-builder-cluster
+      - discovery.type=single-node
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-changeme}
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false
+      - xpack.security.transport.ssl.enabled=false
+      - xpack.license.self_generated.type=trial
+      - xpack.ml.enabled=true
+      - ES_JAVA_OPTS=-Xms${ES_HEAP:-2g} -Xmx${ES_HEAP:-2g}
+    mem_limit: ${ES_MEM_LIMIT:-4g}
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "${ES_PORT:-9200}:9200"
+    volumes:
+      - esdata01:/usr/share/elasticsearch/data
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - |
+          curl -sf -u "elastic:${ELASTIC_PASSWORD:-changeme}" \
+            "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s" \
+            | grep -qE '"status":"(green|yellow)"'
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+
+  # ----------------------------------------------------------
+  # Setup — sets kibana_system password once ES is healthy
+  # ----------------------------------------------------------
+  setup:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${STACK_VERSION:-9.2.0}
+    container_name: es-setup
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-changeme}
+      - KIBANA_PASSWORD=${KIBANA_PASSWORD:-kibanapass}
+    command:
+      - bash
+      - -c
+      - |
+        echo '==> Setting kibana_system password...'
+        until curl -sf -u "elastic:$$ELASTIC_PASSWORD" http://elasticsearch:9200 > /dev/null; do
+          echo '    Waiting for Elasticsearch...'; sleep 5
+        done
+        curl -sf -X POST -u "elastic:$$ELASTIC_PASSWORD" \
+          -H 'Content-Type: application/json' \
+          http://elasticsearch:9200/_security/user/kibana_system/_password \
+          -d "{\"password\":\"$$KIBANA_PASSWORD\"}"
+        echo ''
+        echo '==> Setup complete!'
+    restart: "no"
+
+  # ----------------------------------------------------------
+  # Kibana — UI, Agent Builder, Connectors
+  # ----------------------------------------------------------
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${STACK_VERSION:-9.2.0}
+    container_name: kib01
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      - SERVER_NAME=kibana
+      - SERVER_HOST=0.0.0.0
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD:-kibanapass}
+      # Encryption keys — change these in .env for any real use
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${KIBANA_ENCRYPTION_KEY:-agent-builder-local-dev-key-change-in-prod!}
+      - XPACK_SECURITY_ENCRYPTIONKEY=${KIBANA_SECURITY_KEY:-agent-builder-local-dev-security-change-in-prod}
+      - XPACK_REPORTING_ENCRYPTIONKEY=${KIBANA_REPORTING_KEY:-agent-builder-local-dev-reporting-change-in-prod}
+      - XPACK_FLEET_ENABLED=false
+    mem_limit: ${KIBANA_MEM_LIMIT:-2g}
+    ports:
+      - "${KIBANA_PORT:-5601}:5601"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "curl -sf http://localhost:5601/api/status | grep -q '\"level\":\"available\"'"
+      interval: 20s
+      timeout: 10s
+      retries: 30
+      start_period: 90s
+
+  # ----------------------------------------------------------
+  # Ollama — local LLM server (OpenAI-compatible API)
+  # ----------------------------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    mem_limit: ${OLLAMA_MEM_LIMIT:-6g}
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+      - OLLAMA_MAX_LOADED_MODELS=1
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  # ----------------------------------------------------------
+  # Ollama model pull — runs once to download the LLM
+  # Change OLLAMA_MODEL in .env to use a different model
+  # Suggestions (tool-calling capable):
+  #   llama3.2:3b    ~2GB  (fastest, best for low-RAM laptops)
+  #   llama3.1:8b    ~5GB  (better reasoning)
+  #   mistral:7b     ~4GB  (good alternative)
+  #   qwen2.5:7b     ~4GB  (excellent tool calling)
+  # ----------------------------------------------------------
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: ollama-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: >
+      /bin/sh -c "
+        echo '==> Pulling model ${OLLAMA_MODEL:-llama3.2:3b} (this may take a few minutes)...';
+        OLLAMA_HOST=http://ollama:11434 ollama pull ${OLLAMA_MODEL:-llama3.2:3b};
+        echo '==> Model ready!';
+      "
+    restart: "no"
+
+  # ----------------------------------------------------------
+  # Jupyter Lab — all notebooks pre-mounted
+  # Access at http://localhost:8888 (no token/password)
+  # ----------------------------------------------------------
+  jupyter:
+    build:
+      context: ./jupyter
+      dockerfile: Dockerfile
+    container_name: jupyter
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kibana:
+        condition: service_healthy
+    environment:
+      # Connection settings injected into all notebooks
+      - ES_HOST=http://elasticsearch:9200
+      - ES_USERNAME=elastic
+      - ES_PASSWORD=${ELASTIC_PASSWORD:-changeme}
+      - KIBANA_HOST=http://kibana:5601
+      - KIBANA_USERNAME=elastic
+      - KIBANA_PASSWORD=${ELASTIC_PASSWORD:-changeme}
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
+      - STACK_VERSION=${STACK_VERSION:-9.2.0}
+      - JUPYTER_ENABLE_LAB=yes
+    mem_limit: ${JUPYTER_MEM_LIMIT:-2g}
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    volumes:
+      - ./notebooks:/home/jovyan/notebooks
+      - ./data:/home/jovyan/data
+    command: >
+      start-notebook.py
+      --ServerApp.token=''
+      --ServerApp.password=''
+      --ServerApp.root_dir=/home/jovyan/notebooks
+
+volumes:
+  esdata01:
+    driver: local
+  ollama_data:
+    driver: local

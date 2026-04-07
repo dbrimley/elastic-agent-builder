@@ -1,0 +1,152 @@
+[
+  {
+    "id": "doc-001",
+    "title": "How to Reset Your Password",
+    "category": "account",
+    "tags": ["password", "account", "login", "security"],
+    "content": "To reset your password: 1) Go to the login page and click 'Forgot Password'. 2) Enter your registered email address. 3) Check your inbox for a reset link (valid for 24 hours). 4) Click the link and enter a new password. Your new password must be at least 12 characters and include uppercase, lowercase, numbers, and symbols. If you don't receive the email within 5 minutes, check your spam folder or contact support.",
+    "last_updated": "2025-11-01",
+    "views": 4821,
+    "helpful_votes": 312
+  },
+  {
+    "id": "doc-002",
+    "title": "Setting Up Two-Factor Authentication (2FA)",
+    "category": "security",
+    "tags": ["2fa", "security", "authentication", "totp", "sms"],
+    "content": "Two-factor authentication adds an extra layer of security to your account. To enable 2FA: 1) Navigate to Account Settings > Security. 2) Click 'Enable Two-Factor Authentication'. 3) Choose your method: Authenticator App (recommended) or SMS. 4) For authenticator apps, scan the QR code with Google Authenticator, Authy, or 1Password. 5) Enter the 6-digit code to confirm setup. 6) Save your backup codes in a secure location. If you lose access to your authenticator, you can use backup codes to regain access.",
+    "last_updated": "2025-10-15",
+    "views": 2950,
+    "helpful_votes": 198
+  },
+  {
+    "id": "doc-003",
+    "title": "Billing and Subscription Management",
+    "category": "billing",
+    "tags": ["billing", "subscription", "invoice", "payment", "upgrade", "cancel"],
+    "content": "Your subscription is billed monthly or annually depending on your plan. To manage billing: Go to Account Settings > Billing. Here you can view current plan, usage, past invoices, and update payment methods. To upgrade your plan, click 'Change Plan' and select your new tier — changes take effect immediately and are prorated. To cancel, click 'Cancel Subscription' — your account remains active until the end of the billing period. Invoices are emailed automatically and available for download in PDF format. We accept Visa, Mastercard, Amex, and bank transfers for annual plans.",
+    "last_updated": "2025-12-01",
+    "views": 3102,
+    "helpful_votes": 224
+  },
+  {
+    "id": "doc-004",
+    "title": "API Rate Limits and Best Practices",
+    "category": "api",
+    "tags": ["api", "rate-limit", "throttling", "429", "quota", "performance"],
+    "content": "API rate limits are enforced per API key per minute. Standard plan: 60 requests/min. Professional: 300 requests/min. Enterprise: 1000 requests/min. When you exceed limits you receive a 429 Too Many Requests response with a Retry-After header indicating when you can resume. Best practices: implement exponential backoff, cache responses where possible, batch requests using bulk endpoints, use webhooks instead of polling. Monitor your usage in the Dashboard > API tab. Rate limit headers in every response: X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset.",
+    "last_updated": "2025-09-20",
+    "views": 5643,
+    "helpful_votes": 441
+  },
+  {
+    "id": "doc-005",
+    "title": "Getting Started with Webhooks",
+    "category": "api",
+    "tags": ["webhooks", "api", "events", "notifications", "integration"],
+    "content": "Webhooks allow our system to push real-time event notifications to your server. To set up a webhook: 1) Go to Settings > Webhooks > Add Endpoint. 2) Enter your HTTPS endpoint URL. 3) Select the events you want to subscribe to. 4) We will send a POST request with a JSON payload for each event. Security: All webhook payloads include an X-Signature-256 header — a HMAC-SHA256 signature using your webhook secret. Always validate this signature before processing. Retry policy: failed deliveries are retried up to 5 times with exponential backoff over 24 hours.",
+    "last_updated": "2025-08-10",
+    "views": 2211,
+    "helpful_votes": 187
+  },
+  {
+    "id": "doc-006",
+    "title": "Troubleshooting Login Issues",
+    "category": "account",
+    "tags": ["login", "troubleshooting", "access", "sso", "locked"],
+    "content": "Common login issues and solutions: 1) Wrong password — use the 'Forgot Password' flow to reset. 2) Account locked — accounts are temporarily locked after 5 failed attempts for 30 minutes. Contact support if you need immediate access. 3) SSO issues — ensure your identity provider is correctly configured; check the SSO setup guide. 4) Browser issues — clear cookies and cache, or try an incognito window. 5) 2FA problems — use backup codes if your authenticator is unavailable. If none of these resolve your issue, contact support with your email address and the error message you see.",
+    "last_updated": "2025-11-15",
+    "views": 6712,
+    "helpful_votes": 502
+  },
+  {
+    "id": "doc-007",
+    "title": "Data Export and Backup",
+    "category": "data",
+    "tags": ["export", "backup", "csv", "json", "gdpr", "data-portability"],
+    "content": "You can export your data at any time from Settings > Data > Export. Available formats: CSV, JSON, and Excel. Large exports (>100k records) are processed asynchronously — you will receive an email when the export is ready for download. Exports are available for 7 days. For GDPR data portability requests, use the 'Full Account Export' option which includes all personal data in JSON format. Automated backups run daily and are retained for 30 days. Enterprise customers can configure backup destinations (S3, GCS, Azure Blob).",
+    "last_updated": "2025-10-01",
+    "views": 1830,
+    "helpful_votes": 143
+  },
+  {
+    "id": "doc-008",
+    "title": "Team Management and Permissions",
+    "category": "admin",
+    "tags": ["team", "permissions", "roles", "admin", "invite", "rbac"],
+    "content": "Team management is available for Professional and Enterprise plans. Roles: Owner (full access), Admin (manage team and settings), Editor (create and edit), Viewer (read-only). To invite team members: Settings > Team > Invite. Enter email addresses and select roles. Invites expire after 7 days. SSO provisioning (SCIM) is available for Enterprise plans to auto-provision users from your identity provider. Role-based access control (RBAC) can be configured at the workspace and project level. Owners can transfer ownership to another team member via Settings > Team > Transfer Ownership.",
+    "last_updated": "2025-12-10",
+    "views": 2440,
+    "helpful_votes": 189
+  },
+  {
+    "id": "doc-009",
+    "title": "Integrating with Slack",
+    "category": "integrations",
+    "tags": ["slack", "integration", "notifications", "alerts", "bot"],
+    "content": "The Slack integration sends notifications to your Slack channels. Setup: 1) Go to Settings > Integrations > Slack. 2) Click 'Add to Slack' and authorize the app. 3) Choose which channels to send notifications to. 4) Configure which events trigger notifications. Available notification types: new tickets, status changes, SLA breaches, and system alerts. The Slack bot can also respond to commands: /status to check system status, /ticket [ID] to look up a ticket, /report to get a daily summary. To disconnect, revoke access in both our settings and your Slack workspace.",
+    "last_updated": "2025-07-20",
+    "views": 1920,
+    "helpful_votes": 156
+  },
+  {
+    "id": "doc-010",
+    "title": "SLA Policies and Response Times",
+    "category": "support",
+    "tags": ["sla", "response-time", "priority", "support", "enterprise"],
+    "content": "Our SLA commitments vary by plan and ticket priority. Standard plan: P1 Critical (4h first response, 24h resolution), P2 High (8h, 48h), P3 Medium (24h, 5 business days), P4 Low (48h, 10 business days). Professional plan: P1 (2h, 12h), P2 (4h, 24h), P3 (12h, 3 business days), P4 (24h, 5 business days). Enterprise plan: P1 (30min, 4h), P2 (1h, 8h), P3 (4h, 24h), P4 (8h, 2 business days). SLA clock pauses when waiting for customer response. Enterprise customers get 24/7 support for P1/P2 issues.",
+    "last_updated": "2025-12-15",
+    "views": 3340,
+    "helpful_votes": 271
+  },
+  {
+    "id": "doc-011",
+    "title": "Configuring Single Sign-On (SSO)",
+    "category": "security",
+    "tags": ["sso", "saml", "oidc", "identity-provider", "okta", "azure-ad"],
+    "content": "SSO is available on Professional and Enterprise plans. Supported protocols: SAML 2.0 and OpenID Connect (OIDC). Setup for SAML: 1) Go to Settings > Security > Single Sign-On. 2) Download our Service Provider metadata XML. 3) Configure your IdP (Okta, Azure AD, OneLogin, etc.) with our metadata. 4) Paste your IdP metadata URL or XML. 5) Map attributes: email (required), name (optional), groups (optional). 6) Test the connection before enabling. For OIDC: provide the issuer URL, client ID, and client secret. Just-in-time provisioning creates accounts automatically on first login.",
+    "last_updated": "2025-11-30",
+    "views": 2105,
+    "helpful_votes": 168
+  },
+  {
+    "id": "doc-012",
+    "title": "Understanding Usage Metrics and Quotas",
+    "category": "billing",
+    "tags": ["usage", "metrics", "quota", "limits", "monitoring", "overage"],
+    "content": "Monitor your usage in Dashboard > Usage. Key metrics: API calls, storage used, active users, and compute hours. Quotas reset on your billing cycle date. When you approach 80% of a quota, we send an email warning. At 100%, the affected feature is rate-limited or paused. To avoid interruptions: upgrade your plan, reduce usage, or purchase add-ons. Usage data is available via the Usage API for integration with your own monitoring systems. Historical usage is retained for 13 months. Charts in the dashboard show daily and monthly trends.",
+    "last_updated": "2025-09-05",
+    "views": 1650,
+    "helpful_votes": 132
+  },
+  {
+    "id": "doc-013",
+    "title": "Mobile App Setup and Troubleshooting",
+    "category": "mobile",
+    "tags": ["mobile", "ios", "android", "app", "push-notifications", "offline"],
+    "content": "The mobile app is available on iOS (13+) and Android (8+). Download from the App Store or Google Play. Sign in with your existing credentials or use SSO. Features: view and create tickets, receive push notifications, offline mode for read-only access. Push notifications: enable in app settings and your phone's notification settings. Common issues: if push notifications are not arriving, check notification permissions, ensure background refresh is enabled, and re-register the device in Settings > Notifications > Devices. For sync issues, force-close and reopen the app. The mobile app auto-syncs when connected.",
+    "last_updated": "2025-10-20",
+    "views": 2780,
+    "helpful_votes": 203
+  },
+  {
+    "id": "doc-014",
+    "title": "Compliance and Data Residency",
+    "category": "compliance",
+    "tags": ["compliance", "gdpr", "hipaa", "soc2", "data-residency", "security"],
+    "content": "We are SOC 2 Type II certified and GDPR compliant. HIPAA Business Associate Agreements (BAA) are available for Enterprise customers. Data residency: data is stored in the US by default. EU data residency is available for Professional and Enterprise plans — data stays within the EU. GDPR rights: right to access (export), rectification (edit), erasure (delete account), and portability (export). Submit GDPR requests at privacy@example.com or through Settings > Privacy. Data Processing Agreement (DPA) available on request. Our full security whitepaper and penetration test results are available under NDA for Enterprise prospects.",
+    "last_updated": "2025-12-20",
+    "views": 1420,
+    "helpful_votes": 118
+  },
+  {
+    "id": "doc-015",
+    "title": "Custom Domain Setup",
+    "category": "admin",
+    "tags": ["custom-domain", "dns", "ssl", "cname", "white-label"],
+    "content": "Custom domains allow you to access the platform at your own URL (e.g., support.yourcompany.com). Setup: 1) Go to Settings > Custom Domain. 2) Enter your domain. 3) Add a CNAME record in your DNS pointing to our endpoint (shown on setup page). 4) SSL certificate is automatically provisioned via Let's Encrypt (takes up to 10 minutes). 5) Verify by clicking 'Check DNS'. Propagation can take up to 48 hours depending on your DNS provider's TTL. Custom domains require Professional plan or above. White-label options (remove all branding) are available on Enterprise.",
+    "last_updated": "2025-08-25",
+    "views": 1290,
+    "helpful_votes": 104
+  }
+]

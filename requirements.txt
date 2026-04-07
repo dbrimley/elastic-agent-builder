@@ -1,0 +1,22 @@
+# Elastic Agent Builder — local venv for VS Code notebook execution
+# Install: pip install -r requirements.txt
+
+# Elasticsearch Python client (ES 9.x compatible)
+elasticsearch>=9,<10
+
+# HTTP / utility
+requests
+httpx
+python-dotenv
+tqdm
+rich
+pydantic
+tabulate
+
+# Data / visualisation (matches scipy-notebook base image)
+pandas
+matplotlib
+numpy
+
+# Jupyter kernel (needed by VS Code)
+ipykernel
