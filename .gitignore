@@ -24,3 +24,6 @@ notebooks/.course_config.json
 
 # VS Code
 .vscode/
+
+# Claude
+.claude/settings.local.json

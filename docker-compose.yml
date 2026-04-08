@@ -99,6 +99,8 @@ services:
       - XPACK_SECURITY_ENCRYPTIONKEY=${KIBANA_SECURITY_KEY:-agent-builder-local-dev-security-change-in-prod}
       - XPACK_REPORTING_ENCRYPTIONKEY=${KIBANA_REPORTING_KEY:-agent-builder-local-dev-reporting-change-in-prod}
       - XPACK_FLEET_ENABLED=false
+      # Increase connector response timeout to support slower local LLMs (default 60s is too short)
+      - XPACK_ACTIONS_RESPONSETIMEOUT=5m
     mem_limit: ${KIBANA_MEM_LIMIT:-2g}
     ports:
       - "${KIBANA_PORT:-5601}:5601"
